@@ -1,0 +1,6 @@
+# Copy to vhost.d/<your domain> (exactly the NSI_DOMAIN from .env).
+# nginx-proxy includes this file in the server block of that domain.
+# Only the networks listed here may open the page, everyone else gets 403.
+allow 192.0.2.0/24;      # office network
+allow 2001:db8:1::/48;   # office network, IPv6
+deny all;

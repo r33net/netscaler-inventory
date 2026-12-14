@@ -1,0 +1,50 @@
+{
+  "keep_snapshots": 200,
+  "appliances": [
+    {
+      "id": "ns-lab",
+      "name": "NetScaler Lab",
+      "host": "192.0.2.10",
+      "fetch": "nitro",
+      "fetch_every_minutes": 60,
+      "nitro": {
+        "user": "nsi_read",
+        "password_env": "NS_LAB_NITRO_PASSWORD",
+        "tls": "verify",
+        "ca_file": "/config/ns-lab-ca.pem"
+      },
+      "execute": false
+    },
+    {
+      "id": "ns-prod",
+      "name": "NetScaler Prod",
+      "host": "ns-prod.example.com",
+      "fetch": "nitro",
+      "nitro": {
+        "user": "nsi_read",
+        "password_file": "/secrets/ns-prod-nitro"
+      },
+      "execute": true,
+      "ssh": {
+        "user": "nsi_change",
+        "key_file": "/config/ns-prod_ed25519",
+        "host_key": "SHA256:REPLACEwithTHEfingerprintFROMssh-keygen-lf00000"
+      }
+    }
+  ],
+  "users": [
+    {
+      "name": "netzwerk",
+      "password_hash": "scrypt$32768$8$1$REPLACE…$output of: node server/hash-password.js",
+      "role": "admin"
+    },
+    {
+      "name": "service-desk",
+      "password_hash": "scrypt$32768$8$1$REPLACE…$output of: node server/hash-password.js",
+      "role": "read",
+      "appliances": [
+        "ns-prod"
+      ]
+    }
+  ]
+}

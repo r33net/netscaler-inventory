@@ -1,0 +1,92 @@
+# NetScaler Inventory with nginx: nginx-proxy routes the domain to the
+# container, acme-companion fetches and renews the Let's Encrypt certificate.
+#
+# Needs: a server with ports 80 and 443 free and reachable from the internet,
+# and a DNS record (A/AAAA) of your domain pointing to it.
+#
+#   cp .env.example .env        # set NSI_DOMAIN and ACME_EMAIL
+#   mkdir -p vhost.d && cp nginx-allow.example vhost.d/$NSI_DOMAIN   # who may connect
+#   docker compose -f compose.nginx.yml up -d
+#
+# Sign in with admin / r33net and set your own password; add appliances and users under
+# Administration. config/ and secrets/ next to this file are optional (see docker/README.md).
+#
+# Instructions: docker/README.md
+
+services:
+  nginx-proxy:
+    image: nginxproxy/nginx-proxy:1.11
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # No access log: who opened the page stays out of the proxy's log.
+      DISABLE_ACCESS_LOGS: "true"
+    volumes:
+      - certs:/etc/nginx/certs:ro
+      - html:/usr/share/nginx/html
+      # Per-domain nginx lines, here the allow/deny list (vhost.d/<domain>).
+      - ./vhost.d:/etc/nginx/vhost.d:ro
+      # nginx-proxy reads the settings of the containers through the Docker socket.
+      - /var/run/docker.sock:/tmp/docker.sock:ro
+    labels:
+      # Tells acme-companion which container to reload after a new certificate.
+      - com.github.nginx-proxy.nginx
+
+  acme-companion:
+    image: nginxproxy/acme-companion:2.8
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DEFAULT_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    volumes:
+      - certs:/etc/nginx/certs
+      - html:/usr/share/nginx/html
+      - acme:/etc/acme.sh
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - nginx-proxy
+
+  netscaler-inventory:
+    image: ${NSI_IMAGE:-r33net/netscaler-inventory:latest}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    environment:
+      # Read by nginx-proxy and acme-companion.
+      VIRTUAL_HOST: ${NSI_DOMAIN:?set NSI_DOMAIN in .env}
+      VIRTUAL_PORT: "8080"
+      LETSENCRYPT_HOST: ${NSI_DOMAIN}
+      # The app sends its own Strict-Transport-Security header.
+      HSTS: "off"
+      # Do not show the nginx version in the Server header.
+      SERVER_TOKENS: "off"
+      # NetScaler Inventory settings.
+      # Optional admin password; without it the server starts with admin / r33net (change at first login)
+      NSI_PASSWORD_FILE: /secrets/nsi_password
+      NSI_MODE: ${NSI_MODE:-read}
+      NSI_CONFIG_LOCKED: ${NSI_CONFIG_LOCKED:-false}
+      NSI_KEY_FILE: ${NSI_KEY_FILE:-}
+      NSI_SECURE_COOKIE: "1"
+      # nginx-proxy is the only proxy in front and appends the client address.
+      NSI_TRUST_PROXY: "1"
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - ./config:/config:ro
+      - ./secrets:/secrets:ro
+      - data:/data
+
+volumes:
+  data:
+  certs:
+  html:
+  acme:

@@ -1,0 +1,84 @@
+# NetScaler Inventory with Traefik: Traefik fetches a Let's Encrypt certificate,
+# renews it and redirects http to https.
+#
+# Needs: a server with ports 80 and 443 free and reachable from the internet,
+# and a DNS record (A/AAAA) of your domain pointing to it.
+#
+#   cp .env.example .env        # set NSI_DOMAIN, ACME_EMAIL and NSI_ALLOW
+#   docker compose -f compose.traefik.yml up -d
+#
+# Sign in with admin / r33net and set your own password; add appliances and users under
+# Administration. config/ and secrets/ next to this file are optional (see docker/README.md).
+#
+# The page can change your load balancers. Limit who reaches it with NSI_ALLOW
+# (Traefik answers everyone else with 403) and keep the login password long.
+#
+# Instructions: docker/README.md
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+services:
+  traefik:
+    image: traefik:v3.8
+    restart: unless-stopped
+    <<: *hardening
+    cap_add:
+      - NET_BIND_SERVICE
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.websecure.http.tls.certresolver=le
+      - --certificatesresolvers.le.acme.tlschallenge=true
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL:?set ACME_EMAIL in .env}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --log.level=WARN
+      - --global.sendanonymoususage=false
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # Traefik reads the labels of the containers through the Docker socket.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - letsencrypt:/letsencrypt
+
+  netscaler-inventory:
+    image: ${NSI_IMAGE:-r33net/netscaler-inventory:latest}
+    restart: unless-stopped
+    <<: *hardening
+    read_only: true
+    tmpfs:
+      - /tmp
+    mem_limit: 512m
+    environment:
+      # Optional admin password; without it the server starts with admin / r33net (change at first login)
+      NSI_PASSWORD_FILE: /secrets/nsi_password
+      NSI_MODE: ${NSI_MODE:-read}
+      NSI_CONFIG_LOCKED: ${NSI_CONFIG_LOCKED:-false}
+      NSI_KEY_FILE: ${NSI_KEY_FILE:-}
+      NSI_SECURE_COOKIE: "1"
+      # Traefik is the only proxy in front and appends the client address.
+      NSI_TRUST_PROXY: "1"
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - ./config:/config:ro
+      - ./secrets:/secrets:ro
+      - data:/data
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.nsi.rule=Host(`${NSI_DOMAIN:?set NSI_DOMAIN in .env}`)
+      - traefik.http.routers.nsi.entrypoints=websecure
+      - traefik.http.routers.nsi.middlewares=nsi-allow
+      - traefik.http.middlewares.nsi-allow.ipallowlist.sourcerange=${NSI_ALLOW:?set NSI_ALLOW in .env, for example your office network}
+      - traefik.http.services.nsi.loadbalancer.server.port=8080
+
+volumes:
+  data:
+  letsencrypt:

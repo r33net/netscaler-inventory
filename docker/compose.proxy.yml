@@ -1,0 +1,46 @@
+# NetScaler Inventory behind a reverse proxy you already run (nginx, Nginx Proxy
+# Manager, Caddy, Traefik, Cloudflare Tunnel), or alone for a test on this host.
+# The container listens on 127.0.0.1:8080 only; your proxy terminates TLS.
+#
+#   cp .env.example .env                  # optional, see the comments there
+#   docker compose -f compose.proxy.yml up -d
+#
+# Sign in with admin / r33net and set your own password; add appliances and users under
+# Administration. Optional files next to this compose file:
+#   config/config.json        appliances and users as a file (config.example.json), SSH keys
+#   secrets/nsi_password      admin password instead of admin / r33net, at least 12 characters
+#   secrets/nsi_key           key for the stored credentials (NSI_KEY_FILE=/secrets/nsi_key)
+#
+# Behind HTTPS set NSI_SECURE_COOKIE=1 in .env, and NSI_TRUST_PROXY=1 if exactly
+# one proxy in front adds X-Forwarded-For.
+#
+# Instructions: docker/README.md
+services:
+  netscaler-inventory:
+    image: ${NSI_IMAGE:-r33net/netscaler-inventory:latest}
+    restart: unless-stopped
+    ports:
+      - "${NSI_BIND:-127.0.0.1}:${NSI_HOST_PORT:-8080}:8080"
+    environment:
+      # Optional admin password; without it the server starts with admin / r33net (change at first login)
+      NSI_PASSWORD_FILE: /secrets/nsi_password
+      NSI_MODE: ${NSI_MODE:-read}
+      NSI_CONFIG_LOCKED: ${NSI_CONFIG_LOCKED:-false}
+      NSI_KEY_FILE: ${NSI_KEY_FILE:-}
+      NSI_SECURE_COOKIE: ${NSI_SECURE_COOKIE:-}
+      NSI_TRUST_PROXY: ${NSI_TRUST_PROXY:-}
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - ./config:/config:ro
+      - ./secrets:/secrets:ro
+      - data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+
+volumes:
+  data:
