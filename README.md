@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" width="96" height="96" alt="NetScaler Inventory Logo">
+
 # NetScaler Inventory
 
 **DE:** Eine `ns.conf` durchsuchen, prüfen und Änderungen als CLI-Befehle samt Rückweg planen: jeder Weg vom Content Switch über den Load Balancer bis zum Server, mit IPs, Ports, Monitoren, Zertifikaten und Policies. Die Docker-Fassung holt die Konfiguration selbst von deinen Appliances und spielt geplante Änderungen per SSH ein.

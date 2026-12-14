@@ -1,3 +1,5 @@
+![NetScaler Inventory](https://raw.githubusercontent.com/r33net/netscaler-inventory/main/docs/logo-128.png)
+
 # NetScaler Inventory
 
 Search an `ns.conf`, check it and plan changes as CLI commands with rollback: every path from
