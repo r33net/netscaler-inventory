@@ -1,0 +1,99 @@
+# Tests, image build and vulnerability scan. Runs on every push and pull
+# request, as part of a release, and once a week against the published image.
+# Third-party actions are pinned to full commit hashes, never to tags.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+  schedule:
+    - cron: '23 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Scripts are valid
+        run: for f in web/*.js server/*.js; do node --check "$f"; done
+      - name: Compose file is valid
+        run: |
+          mkdir -p config secrets && echo x > secrets/nsi_password
+          docker compose -f docker/compose.proxy.yml config -q && cp docker/.env.example docker/.env && docker compose -f docker/compose.traefik.yml config -q && docker compose -f docker/compose.nginx.yml config -q && rm docker/.env
+
+  image:
+    name: Image build and scan
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: docker build -f docker/Dockerfile -t netscaler-inventory:ci .
+      - name: Start and check
+        run: |
+          docker run -d --name nsi -p 127.0.0.1:8080:8080 -e NSI_PASSWORD=ci-password-long-enough --read-only --tmpfs /tmp netscaler-inventory:ci
+          for i in $(seq 1 30); do
+            [ "$(docker inspect --format '{{.State.Health.Status}}' nsi)" = healthy ] && break
+            sleep 2
+          done
+          docker inspect --format '{{.State.Health.Status}}' nsi | grep -qx healthy
+          status() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          test "$(status http://127.0.0.1:8080/)" = 200
+          test "$(status http://127.0.0.1:8080/api/info)" = 200
+          test "$(status http://127.0.0.1:8080/api/appliances)" = 401
+          test "$(status http://127.0.0.1:8080/../server/server.js)" = 404
+          test "$(docker exec nsi id -un)" = node
+          docker logs nsi
+      - name: Scan (report)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: netscaler-inventory:ci
+          format: sarif
+          output: trivy-image.sarif
+      - name: Upload report
+        # Code scanning is free for public repositories only
+        if: always() && github.event.repository.visibility == 'public' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: trivy-image.sarif
+          category: image
+      - name: Scan (gate)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: netscaler-inventory:ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: 1
+
+  published:
+    name: Published image
+    if: github.event_name == 'schedule' && github.repository == 'r33net/netscaler-inventory'
+    runs-on: ubuntu-24.04
+    steps:
+      # A new vulnerability in Alpine or Node.js shows up here without any
+      # change to the code. The fix is a new release.
+      - name: Scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: docker.io/r33net/netscaler-inventory:latest
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: 1
