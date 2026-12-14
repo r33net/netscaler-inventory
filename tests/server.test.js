@@ -28,8 +28,9 @@ function fakeNitro(getText) {
 
 /** SSH stand-in: answers like the NetScaler CLI, "ERROR:" for commands containing "fail". */
 function fakeSsh(seen) {
-  const keys = ssh2.utils.generateKeyPairSync('ed25519');
-  const key = ssh2.utils.parseKey(keys.private);
+  // ssh2 now and then writes an ed25519 key it cannot read back (about 1 in 400): generate until it parses
+  let keys, key;
+  do { keys = ssh2.utils.generateKeyPairSync('ed25519'); key = ssh2.utils.parseKey(keys.private); } while (key instanceof Error);
   const srv = new ssh2.Server({ hostKeys: [keys.private] }, (client) => {
     client.on('error', () => {}); // a refused handshake ends with an error on this side
     client.on('authentication', (ctx) => (ctx.method === 'password' && ctx.username === 'nsi_change' && ctx.password === 'sshpw' ? ctx.accept() : ctx.reject(['password'])));
