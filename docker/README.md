@@ -111,7 +111,7 @@ server {
 
 | Variable | Standard | Bedeutung |
 |---|---|---|
-| `NSI_MODE` | `read` | `browser` (nur die Seite, keine Anmeldung, keine Verbindung zum NetScaler), `read` (Appliances, Abrufen, Benutzer) oder `write` (dazu Ausführen). Siehe README, Betriebsarten. |
+| `NSI_MODE` | `read` | `browser` (nur die Seite, keine Anmeldung, keine Verbindung zum NetScaler), `read` (Appliances, Abrufen, Benutzer) oder `write` (dazu Ausführen – vorher im Lab testen, empfohlen ist `read` und die Befehle selbst per SSH einfügen). Siehe README, Betriebsarten. |
 | `NSI_CONFIG_LOCKED` | `false` | `true`: Die Verwaltung zeigt Benutzer und Appliances nur an. |
 | `NSI_KEY_FILE` | – | Datei mit dem Schlüssel für die Zugangsdaten aus der Verwaltung, z. B. `/secrets/nsi_key`. Ohne sie liegt der Schlüssel in `/data/secret.key`. Wer den Schlüssel wechselt, muss die Zugangsdaten neu eingeben. |
 | `NSI_PASSWORD_FILE` | `/secrets/nsi_password` | Optional: Admin-Passwort (Benutzer `admin`), mindestens 12 Zeichen. Ohne diese Datei und ohne Benutzer startet der Server mit `admin` / `r33net`. |
@@ -242,7 +242,7 @@ Set `NSI_SECURE_COOKIE=1` in `.env` (the proxy speaks HTTPS) and `NSI_TRUST_PROX
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `NSI_MODE` | `read` | `browser` (only the page, no login, no connection to NetScaler), `read` (appliances, fetching, users) or `write` (plus running changes). See README, Modes. |
+| `NSI_MODE` | `read` | `browser` (only the page, no login, no connection to NetScaler), `read` (appliances, fetching, users) or `write` (plus running changes – test in a lab first; `read` is recommended, paste the commands into your own SSH session). See README, Modes. |
 | `NSI_CONFIG_LOCKED` | `false` | `true`: the administration only shows users and appliances. |
 | `NSI_KEY_FILE` | – | File with the key for the credentials from the administration, e.g. `/secrets/nsi_key`. Without it the key is in `/data/secret.key`. After changing the key, enter the credentials again. |
 | `NSI_PASSWORD_FILE` | `/secrets/nsi_password` | Optional: admin password (user `admin`), at least 12 characters. Without this file and without users the server starts with `admin` / `r33net`. |

@@ -84,6 +84,9 @@ Danach `https://<deine Domain>` öffnen, mit `admin` / `r33net` anmelden und ein
 
 Ausführen braucht drei Dinge zugleich: `NSI_MODE=write`, „Ausführen erlauben“ an der Appliance und einen Benutzer mit Rolle Admin. `browser` ist für Teams, die das Werkzeug intern betreiben wollen, aber keine feste Verbindung zum NetScaler.
 
+> [!WARNING]
+> **Achtung bei `write`:** Das Werkzeug spielt Befehle direkt auf der Appliance ein. Prüfe geplante Änderungen und den Rückweg vorher im Lab, bevor du `write` an Produktivsystemen nutzt. **Empfehlung: `read`.** Die geplanten Befehle kannst du kopieren und selbst per SSH im Terminal einfügen, so behältst du jeden Schritt in der Hand.
+
 ### Verwaltung
 
 Oben rechts öffnet ein Klick auf deinen Namen das Benutzermenü: Es zeigt Rolle und Betriebsart und führt zu „Passwort ändern“, „Abmelden“ und, für Admins, zur **Verwaltung** mit zwei Bereichen:
@@ -275,6 +278,9 @@ Then open `https://<your domain>`, sign in with `admin` / `r33net` and set your 
 | `write` | plus running changes over SSH | read and write |
 
 Running changes needs three things at once: `NSI_MODE=write`, "Allow execution" on the appliance and a user with the admin role. `browser` is for teams that want the tool inside their network but no standing connection to NetScaler.
+
+> [!WARNING]
+> **Careful with `write`:** the tool runs commands directly on the appliance. Test planned changes and the rollback in a lab first, before you use `write` on production systems. **Recommendation: `read`.** Copy the planned commands and paste them into your own SSH session in a terminal, so you stay in control of every step.
 
 ### Administration
 
