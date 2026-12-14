@@ -1,3 +1,5 @@
+![NetScaler Inventory](https://raw.githubusercontent.com/r33net/netscaler-inventory/main/docs/logo-128.png)
+
 # NetScaler Inventory
 
 Search an `ns.conf`, check it and plan changes as CLI commands with rollback: every path from
@@ -31,6 +33,8 @@ the first login; nothing works before that. Then add appliances and users under
 | `browser` | only the page, like the website: no login, nothing stored | none |
 | `read` (default) | appliances, fetching, snapshots, users with roles | read only |
 | `write` | plus running changes over SSH | read and write |
+
+**Careful with `write`:** the tool runs commands directly on the appliance. Test planned changes and the rollback in a lab first. Recommended: `read` – copy the planned commands and paste them into your own SSH session.
 
 ```sh
 docker run -d -p 127.0.0.1:8080:8080 -e NSI_MODE=browser r33net/netscaler-inventory

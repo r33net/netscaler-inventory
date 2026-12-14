@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" width="96" height="96" alt="NetScaler Inventory Logo">
+
 # NetScaler Inventory
 
 **DE:** Eine `ns.conf` durchsuchen, prüfen und Änderungen als CLI-Befehle samt Rückweg planen: jeder Weg vom Content Switch über den Load Balancer bis zum Server, mit IPs, Ports, Monitoren, Zertifikaten und Policies. Die Docker-Fassung holt die Konfiguration selbst von deinen Appliances und spielt geplante Änderungen per SSH ein.
@@ -81,6 +83,9 @@ Danach `https://<deine Domain>` öffnen, mit `admin` / `r33net` anmelden und ein
 | `write` | dazu Änderungen per SSH ausführen | lesend und schreibend |
 
 Ausführen braucht drei Dinge zugleich: `NSI_MODE=write`, „Ausführen erlauben“ an der Appliance und einen Benutzer mit Rolle Admin. `browser` ist für Teams, die das Werkzeug intern betreiben wollen, aber keine feste Verbindung zum NetScaler.
+
+> [!WARNING]
+> **Achtung bei `write`:** Das Werkzeug spielt Befehle direkt auf der Appliance ein. Prüfe geplante Änderungen und den Rückweg vorher im Lab, bevor du `write` an Produktivsystemen nutzt. **Empfehlung: `read`.** Die geplanten Befehle kannst du kopieren und selbst per SSH im Terminal einfügen, so behältst du jeden Schritt in der Hand.
 
 ### Verwaltung
 
@@ -273,6 +278,9 @@ Then open `https://<your domain>`, sign in with `admin` / `r33net` and set your 
 | `write` | plus running changes over SSH | read and write |
 
 Running changes needs three things at once: `NSI_MODE=write`, "Allow execution" on the appliance and a user with the admin role. `browser` is for teams that want the tool inside their network but no standing connection to NetScaler.
+
+> [!WARNING]
+> **Careful with `write`:** the tool runs commands directly on the appliance. Test planned changes and the rollback in a lab first, before you use `write` on production systems. **Recommendation: `read`.** Copy the planned commands and paste them into your own SSH session in a terminal, so you stay in control of every step.
 
 ### Administration
 
