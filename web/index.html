@@ -46,6 +46,12 @@ code,.mono{font-family:var(--font-mono);font-size:.92em}
 h1,h2,h3{font-family:var(--font-display)}
 .hero h1{margin:0;font-size:2rem;line-height:1.15;font-weight:600;letter-spacing:-.01em}
 .hero p{margin:6px 0 0;color:var(--ink-2)}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.repo-link{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink-2);font-size:.95rem;font-weight:600;text-decoration:none}
+.repo-link:hover{color:var(--ink)}
+.repo-text{display:flex;flex-direction:column;line-height:1.15}
+.repo-version{font-size:.72rem;font-weight:500;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.repo-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.repo-link{min-width:44px;justify-content:center}}
 @media (max-width:760px){.hero h1{font-size:1.625rem}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
 .card h2{font-size:1.125rem;font-weight:600;margin:0 0 10px}
@@ -197,13 +203,13 @@ details.notes summary{cursor:pointer;font-weight:600;font-family:var(--font-disp
 .notes li b{color:var(--ink)}
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="shell.css?v=13">
-<script src="shell.js?v=1"></script>
+<link rel="stylesheet" href="shell.css?v=14">
+<script src="shell.js?v=2"></script>
 </head>
 <body>
 <div class="page">
   <header class="hero">
-    <h1 data-t="h1"></h1>
+    <div class="hero-top"><h1 data-t="h1"></h1><a class="repo-link" href="https://github.com/r33net/netscaler-inventory" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-6 3.3-12 5.3"/></svg><span class="repo-text"><span>GitHub</span><span class="repo-version" id="repoVersion">v0.1.0</span></span></a></div>
     <p data-t="heroSub"></p>
   </header>
 
@@ -258,7 +264,7 @@ details.notes summary{cursor:pointer;font-weight:600;font-family:var(--font-disp
 <script src="ns-analyze.js?v=1"></script>
 <script src="modell.js?v=2"></script>
 <script src="aenderungen.js?v=3"></script>
-<script src="server-ui.js?v=10"></script>
+<script src="server-ui.js?v=11"></script>
 <script src="admin-ui.js?v=5"></script>
 <script src="beispiel.js?v=2"></script>
 <script src="app.js?v=10"></script>

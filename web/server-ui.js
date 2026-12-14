@@ -343,6 +343,7 @@
   async function start() {
     try { info = await call('GET', '/api/info'); } catch (e) { return; } // no server: plain page
     const v = document.getElementById('nsiVersion'); if (v) v.textContent = info.version;
+    const rv = document.getElementById('repoVersion'); if (rv && info.version) rv.textContent = 'v' + info.version;
     if (info.mode === 'browser') {
       // Like the website: no login, no appliances, the file stays in the browser
       document.documentElement.dataset.server = 'browser';

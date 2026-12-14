@@ -4,7 +4,7 @@
 .nsi-wrap { max-width: none; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 @media (max-width: 760px) { .nsi-wrap { padding: 10px 16px; } }
 .nsi-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
-.nsi-brand svg { width: 28px; height: 28px; color: var(--accent); }
+.nsi-brand img { width: 30px; height: 30px; border-radius: 7px; }
 .nsi-right { display: flex; align-items: center; gap: 8px; }
 .nsi-btn { min-width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 9px; font: 600 13px var(--font-body); cursor: pointer; padding: 0 10px; }
 .nsi-btn:hover { border-color: var(--accent); }
