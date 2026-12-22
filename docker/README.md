@@ -121,7 +121,7 @@ server {
 | `NSI_CONFIG` | `/config/config.json` | Appliances und Benutzer als Datei (optional) |
 | `NSI_DATA` | `/data` | Stände, Audit-Log, Benutzer und Appliances aus der Verwaltung |
 | `NSI_PORT` | `8080` | Port im Container |
-| `NSI_IMAGE` | `r33net/netscaler-inventory:latest` | Image, für feste Versionen z. B. `:0.1.1` |
+| `NSI_IMAGE` | `r33net/netscaler-inventory:latest` | Image, für feste Versionen z. B. `:0.1.2` |
 | `TZ` | `Europe/Berlin` | Zeitzone für Zeitplan, Container-Log und `audit.log` (Zeiten mit Versatz, z. B. `+01:00`) |
 
 ### Daten, Logs, Backup
@@ -252,7 +252,7 @@ Set `NSI_SECURE_COOKIE=1` in `.env` (the proxy speaks HTTPS) and `NSI_TRUST_PROX
 | `NSI_CONFIG` | `/config/config.json` | Appliances and users as a file (optional) |
 | `NSI_DATA` | `/data` | Snapshots, audit log, users and appliances from the administration |
 | `NSI_PORT` | `8080` | Port inside the container |
-| `NSI_IMAGE` | `r33net/netscaler-inventory:latest` | Image; pin a version such as `:0.1.1` |
+| `NSI_IMAGE` | `r33net/netscaler-inventory:latest` | Image; pin a version such as `:0.1.2` |
 | `TZ` | `Europe/Berlin` | Time zone for the schedule, the container log and `audit.log` (times with offset, e.g. `+01:00`) |
 
 ### Data, logs, backup
