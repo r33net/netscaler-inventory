@@ -9,7 +9,7 @@
 > ### ▶ [Im Browser testen · Try it in your browser](https://www.r33net.de/projekte/netscaler-inventar/)
 > **[r33net.de/projekte/netscaler-inventar](https://www.r33net.de/projekte/netscaler-inventar/)** – ohne Installation, die `ns.conf` bleibt in deinem Browser, „Beispiel laden“ zeigt alle Funktionen. · No install, the `ns.conf` stays in your browser, "Load sample" shows every feature.
 
-Version 0.1.1 · [Releases](https://github.com/r33net/netscaler-inventory/releases) · [Docker Hub](https://hub.docker.com/r/r33net/netscaler-inventory) · [Deutsch](#deutsch) · [English](#english) · [Docker-Anleitung · Docker guide](docker/README.md) · [Security](SECURITY.md)
+Version 0.1.2 · [Releases](https://github.com/r33net/netscaler-inventory/releases) · [Docker Hub](https://hub.docker.com/r/r33net/netscaler-inventory) · [Deutsch](#deutsch) · [English](#english) · [Docker-Anleitung · Docker guide](docker/README.md) · [Security](SECURITY.md)
 
 Siehe auch · See also: [NetScaler Syntax](https://github.com/r33net/netscaler-syntax) – Hervorhebung, Gliederung und Prüfungen für ns.conf in VS Code und Notepad++ · highlighting, outline and checks for ns.conf in VS Code and Notepad++
 

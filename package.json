@@ -1,6 +1,6 @@
 {
   "name": "netscaler-inventory",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Search an ns.conf, check it and plan changes as CLI commands with rollback – in the browser or self-hosted with NITRO fetch and SSH execution",
   "license": "MIT",
